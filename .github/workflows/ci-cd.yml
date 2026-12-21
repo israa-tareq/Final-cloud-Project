@@ -1,0 +1,51 @@
+﻿name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, person1-docker, person2-terraform, person3-k8s-cd ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  ACR_NAME: acrcloudscaleisraa5860
+  ACR_LOGIN_SERVER: acrcloudscaleisraa5860.azurecr.io
+  IMAGE_NAME: cloudscale-app
+  IMAGE_TAG: latest
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} .
+
+      - name: Test container /health endpoint
+        run: |
+          docker run -d -p 5000:5000 --name test-app ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          sleep 5
+          curl --fail http://localhost:5000/health
+          docker stop test-app && docker rm test-app
+
+  push-to-acr:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Login to ACR
+        run: az acr login --name ${{ env.ACR_NAME }}
+
+      - name: Build and push image to ACR
+        run: |
+          docker build -t ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} .
+          docker push ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
