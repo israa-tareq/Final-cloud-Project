@@ -1,0 +1,7 @@
+# Never commit state, provider cache or real variable values
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log

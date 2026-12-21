@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars and fill in (terraform.tfvars is git-ignored)
+subscription_id = "<your-subscription-id>"
