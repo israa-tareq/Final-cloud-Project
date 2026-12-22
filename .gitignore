@@ -1,0 +1,12 @@
+﻿__pycache__/
+*.py[cod]
+.env
+venv/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+.DS_Store
+Thumbs.db
+.vscode/
