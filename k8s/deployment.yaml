@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudscale-web
+  labels:
+    app: cloudscale-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: cloudscale-web
+  template:
+    metadata:
+      labels:
+        app: cloudscale-web
+    spec:
+      containers:
+        - name: web
+          image: acrcloudscaleisraa5860.azurecr.io/cloudscale-app:latest
+          ports:
+            - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
